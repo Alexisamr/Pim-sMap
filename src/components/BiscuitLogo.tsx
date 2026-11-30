@@ -1,4 +1,5 @@
 import React from 'react';
+import pimsLogoUrl from '../assets/pimsmap-logo.png';
 
 interface BiscuitLogoProps {
   className?: string;
@@ -12,7 +13,7 @@ export const BiscuitLogo: React.FC<BiscuitLogoProps> = ({
 }) => {
   return (
     <img
-      src="/pimsmap-logo.png"
+      src={pimsLogoUrl}
       alt=""
       aria-hidden="true"
       referrerPolicy="no-referrer"
