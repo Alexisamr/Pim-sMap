@@ -1,0 +1,123 @@
+{
+  "entities": {
+    "Releve": {
+      "title": "Releve",
+      "description": "Observation communautaire du prix d'un paquet de Pim's dans un magasin donné.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant unique du relevé",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "parfum": {
+          "type": "string",
+          "description": "Nom du parfum Pim's",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "prix": {
+          "type": "number",
+          "description": "Prix observé en euros"
+        },
+        "format": {
+          "type": "string",
+          "description": "Poids ou format du paquet",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "nomMagasin": {
+          "type": "string",
+          "description": "Nom du magasin",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "enseigne": {
+          "type": "string",
+          "description": "Enseigne du magasin",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Latitude GPS du magasin"
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Longitude GPS du magasin"
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Date ISO 8601 du relevé",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "note": {
+          "type": "string",
+          "description": "Note optionnelle (promo, rupture...)",
+          "maxLength": 240
+        },
+        "clientId": {
+          "type": "string",
+          "description": "Identifiant de l'appareil ayant créé le relevé",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        }
+      },
+      "required": [
+        "id",
+        "parfum",
+        "prix",
+        "format",
+        "nomMagasin",
+        "enseigne",
+        "latitude",
+        "longitude",
+        "date",
+        "clientId"
+      ]
+    },
+    "Parfum": {
+      "title": "Parfum",
+      "description": "Parfum ajouté au catalogue communautaire Pim'sMap.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant slug du parfum",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nom": {
+          "type": "string",
+          "description": "Libellé du parfum",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Date ISO 8601 de création",
+          "minLength": 10,
+          "maxLength": 40
+        }
+      },
+      "required": ["id", "nom", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/releves/{releveId}": {
+      "schema": { "$ref": "#/entities/Releve" },
+      "description": "Collection communautaire temps réel des relevés de prix Pim's"
+    },
+    "/parfums/{parfumId}": {
+      "schema": { "$ref": "#/entities/Parfum" },
+      "description": "Catalogue partagé des parfums ajoutés par la communauté"
+    }
+  }
+}

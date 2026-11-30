@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#FFF4E4"/>
+  <!-- Génoise dorée -->
+  <circle cx="256" cy="270" r="174" fill="#E8A95B"/>
+  <circle cx="256" cy="264" r="168" fill="#F4C078"/>
+  <!-- Dôme de marmelade orange -->
+  <circle cx="256" cy="248" r="138" fill="#E85D04"/>
+  <!-- Coque chocolat craquante -->
+  <circle cx="256" cy="242" r="126" fill="#4A2518"/>
+  <path d="M168 188C194 148 258 134 316 156C336 164 352 178 362 194C334 176 296 168 256 170C216 172 186 184 168 188Z" fill="#6B3725"/>
+  <!-- Croque gourmand révélant la confiture orange -->
+  <circle cx="348" cy="176" r="46" fill="#E85D04"/>
+  <circle cx="364" cy="162" r="34" fill="#FFF4E4"/>
+  <!-- Petit sourire mascotte -->
+  <circle cx="220" cy="236" r="13" fill="#FFF9F0"/>
+  <circle cx="292" cy="236" r="13" fill="#FFF9F0"/>
+  <circle cx="223" cy="234" r="5" fill="#2E1A14"/>
+  <circle cx="295" cy="234" r="5" fill="#2E1A14"/>
+  <path d="M226 272C240 292 272 292 286 272" stroke="#FFF9F0" stroke-width="14" stroke-linecap="round"/>
+  <!-- Touches joues framboise -->
+  <ellipse cx="192" cy="260" rx="14" ry="8" fill="#C81D4E" fill-opacity="0.7"/>
+  <ellipse cx="320" cy="260" rx="14" ry="8" fill="#C81D4E" fill-opacity="0.7"/>
+</svg>

@@ -1,0 +1,100 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Filet de sécurité global : refus par défaut sur tout chemin non explicitement autorisé
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidReleve(data) {
+      return data.keys().hasAll([
+          'id',
+          'parfum',
+          'prix',
+          'format',
+          'nomMagasin',
+          'enseigne',
+          'latitude',
+          'longitude',
+          'date',
+          'clientId'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'parfum',
+          'prix',
+          'format',
+          'nomMagasin',
+          'enseigne',
+          'latitude',
+          'longitude',
+          'date',
+          'note',
+          'clientId'
+        ])
+        && isValidId(data.id)
+        && data.parfum is string && data.parfum.size() >= 1 && data.parfum.size() <= 80
+        && data.prix is number && data.prix > 0 && data.prix <= 100
+        && data.format is string && data.format.size() >= 1 && data.format.size() <= 60
+        && data.nomMagasin is string && data.nomMagasin.size() >= 1 && data.nomMagasin.size() <= 120
+        && data.enseigne is string && data.enseigne.size() >= 1 && data.enseigne.size() <= 60
+        && data.latitude is number && data.latitude >= -90 && data.latitude <= 90
+        && data.longitude is number && data.longitude >= -180 && data.longitude <= 180
+        && data.date is string && data.date.size() >= 10 && data.date.size() <= 40
+        && isValidId(data.clientId)
+        && (!('note' in data) || (data.note is string && data.note.size() <= 240));
+    }
+
+    function isValidParfum(data) {
+      return data.keys().hasAll(['id', 'nom', 'createdAt'])
+        && data.keys().hasOnly(['id', 'nom', 'createdAt'])
+        && isValidId(data.id)
+        && data.nom is string && data.nom.size() >= 1 && data.nom.size() <= 80
+        && data.createdAt is string && data.createdAt.size() >= 10 && data.createdAt.size() <= 40;
+    }
+
+    // Relevés communautaires Pim'sMap (lecture temps réel publique, écritures strictement validées)
+    match /releves/{releveId} {
+      allow get: if isValidId(releveId);
+      allow list: if true;
+      allow create: if isValidId(releveId)
+        && isValidReleve(incoming())
+        && incoming().id == releveId;
+      allow update: if isValidId(releveId)
+        && isValidReleve(incoming())
+        && incoming().id == existing().id
+        && incoming().clientId == existing().clientId
+        && incoming().date == existing().date
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'parfum',
+          'prix',
+          'format',
+          'nomMagasin',
+          'enseigne',
+          'note'
+        ]);
+      allow delete: if isValidId(releveId);
+    }
+
+    // Catalogue communautaire des parfums ajoutés
+    match /parfums/{parfumId} {
+      allow get: if isValidId(parfumId);
+      allow list: if true;
+      allow create: if isValidId(parfumId)
+        && isValidParfum(incoming())
+        && incoming().id == parfumId;
+    }
+  }
+}
