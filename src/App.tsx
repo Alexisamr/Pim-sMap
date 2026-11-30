@@ -19,9 +19,14 @@ import {
   deleteReleve,
   getDeviceClientId,
   getReleves,
+  refreshRelevesFromServer,
   subscribeReleves,
   updateReleve,
 } from './services/dataService';
+import {
+  flushPendingAppReload,
+  initContinuousAppUpdates,
+} from './utils/swUpdate';
 import { DEFAULT_PARFUMS } from './utils/pricing';
 import { requestUserLocation } from './services/geolocationService';
 import { BiscuitLogo } from './components/BiscuitLogo';
@@ -98,6 +103,7 @@ function PimMapContent() {
   const [draftStore, setDraftStore] = useState<SelectedStoreDraft | null>(null);
   const [draftParfum, setDraftParfum] = useState<string | null>(null);
   const [formSessionKey, setFormSessionKey] = useState<number>(0);
+  const isEditingPriceRef = React.useRef<boolean>(false);
 
   const { isIOS, isInstalled } = usePWAInstall();
   const [iosTipDismissed, setIosTipDismissed] = useState<boolean>(() => {
@@ -126,16 +132,62 @@ function PimMapContent() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    if (activeTab !== 'add') {
+      isEditingPriceRef.current = false;
+      flushPendingAppReload();
+    }
   }, [activeTab]);
 
-  // Synchronisation temps réel Firestore entre tous les téléphones
+  // Vérification continue des mises à jour de l'application (nouveaux parfums / versions Vercel)
   useEffect(() => {
+    return initContinuousAppUpdates({
+      isEditingBusy: () => isEditingPriceRef.current,
+    });
+  }, []);
+
+  // Synchronisation temps réel Firestore entre tous les téléphones + rattrapage au réveil / reconnexion
+  useEffect(() => {
+    let active = true;
     const unsubReleves = subscribeReleves((remoteReleves) => {
-      setReleves(remoteReleves);
+      if (active) {
+        setReleves(remoteReleves);
+      }
     });
 
+    const syncFromServer = () => {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      void refreshRelevesFromServer().then((fresh) => {
+        if (active && fresh) {
+          setReleves(fresh);
+        }
+      });
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        syncFromServer();
+      }
+    };
+
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        syncFromServer();
+      }
+    }, 30_000);
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('pageshow', syncFromServer);
+    window.addEventListener('focus', syncFromServer);
+    window.addEventListener('online', syncFromServer);
+
     return () => {
+      active = false;
       unsubReleves();
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('pageshow', syncFromServer);
+      window.removeEventListener('focus', syncFromServer);
+      window.removeEventListener('online', syncFromServer);
     };
   }, []);
 
@@ -200,6 +252,7 @@ function PimMapContent() {
       ...nouveau,
       clientId,
     });
+    isEditingPriceRef.current = false;
   };
 
   const handleUpdateReleve = async (
@@ -236,8 +289,8 @@ function PimMapContent() {
     <div
       className={`bg-[#FFF9F0] text-[#2E1A14] transition-colors dark:bg-[#1A110D] dark:text-[#FAF0E6] ${
         activeTab === 'map'
-          ? 'flex h-dvh flex-col overflow-hidden pb-[calc(68px+env(safe-area-inset-bottom))] md:block md:h-auto md:min-h-dvh md:overflow-visible md:pb-0'
-          : 'min-h-dvh'
+          ? 'flex h-dvh flex-col overflow-hidden pb-[calc(68px+max(0.5rem,env(safe-area-inset-bottom)))] md:block md:h-auto md:min-h-dvh md:overflow-visible md:pb-0'
+          : 'min-h-dvh before:pointer-events-none before:fixed before:inset-x-0 before:top-0 before:z-50 before:h-[env(safe-area-inset-top)] before:bg-[#2E1A14]/75 dark:before:hidden md:before:hidden'
       }`}
     >
       <OfflineIndicator />
@@ -368,6 +421,9 @@ function PimMapContent() {
               onPositionResolved={setUserPosition}
               onSaveReleve={handleSaveReleve}
               onGoToMap={() => setActiveTab('map')}
+              onDirtyChange={(dirty) => {
+                isEditingPriceRef.current = dirty;
+              }}
             />
           )}
 

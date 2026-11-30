@@ -2,6 +2,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDocsFromServer,
   onSnapshot,
   orderBy,
   query,
@@ -114,12 +115,52 @@ function writeParfumsCache(parfums: string[]): void {
   }
 }
 
+function mapDocToReleve(
+  docId: string,
+  data: Record<string, unknown>
+): Releve {
+  return {
+    id: String(data.id ?? docId),
+    parfum: String(data.parfum ?? "Pim's Orange"),
+    prix: Number(data.prix ?? 0),
+    format: String(data.format ?? '150 g'),
+    nomMagasin: String(data.nomMagasin ?? 'Magasin'),
+    enseigne: String(data.enseigne ?? 'Autre'),
+    latitude: Number(data.latitude ?? 48.8566),
+    longitude: Number(data.longitude ?? 2.3522),
+    date: String(data.date ?? new Date().toISOString()),
+    note: typeof data.note === 'string' && data.note ? data.note : undefined,
+    clientId: typeof data.clientId === 'string' ? data.clientId : undefined,
+  };
+}
+
 /** Retourne les derniers relevés en cache (lecture synchrone initiale) */
 export function getReleves(): Releve[] {
   return readRelevesCache();
 }
 
-/** Écoute en temps réel la collection Firestore `releves` pour mise à jour instantanée multi-appareils */
+/** Force une lecture directe depuis le serveur Firestore (utile au réveil iOS / reconnexion) */
+export async function refreshRelevesFromServer(): Promise<Releve[] | null> {
+  try {
+    const q = query(
+      collection(db, RELEVES_COLLECTION),
+      orderBy('date', 'desc')
+    );
+    const snapshot = await getDocsFromServer(q);
+    const items = snapshot.docs
+      .map((docSnap) =>
+        mapDocToReleve(docSnap.id, docSnap.data() as Record<string, unknown>)
+      )
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+    writeRelevesCache(items);
+    return items;
+  } catch {
+    return null;
+  }
+}
+
+/** Écoute en temps réel la collection Firestore `releves` avec reconnexion automatique */
 export function subscribeReleves(
   onUpdate: (releves: Releve[]) => void,
   onError?: (err: Error) => void
@@ -129,43 +170,72 @@ export function subscribeReleves(
     orderBy('date', 'desc')
   );
 
-  return onSnapshot(
-    q,
-    (snapshot) => {
-      const items: Releve[] = snapshot.docs.map((docSnap) => {
-        const data = docSnap.data() as Record<string, unknown>;
-        return {
-          id: String(data.id ?? docSnap.id),
-          parfum: String(data.parfum ?? "Pim's Orange"),
-          prix: Number(data.prix ?? 0),
-          format: String(data.format ?? '150 g'),
-          nomMagasin: String(data.nomMagasin ?? 'Magasin'),
-          enseigne: String(data.enseigne ?? 'Autre'),
-          latitude: Number(data.latitude ?? 48.8566),
-          longitude: Number(data.longitude ?? 2.3522),
-          date: String(data.date ?? new Date().toISOString()),
-          note: typeof data.note === 'string' && data.note ? data.note : undefined,
-          clientId:
-            typeof data.clientId === 'string' ? data.clientId : undefined,
-        };
-      });
+  let stopped = false;
+  let unsubscribeSnapshot: (() => void) | null = null;
+  let retryTimer: ReturnType<typeof setTimeout> | null = null;
+  let retryDelayMs = 2000;
 
-      items.sort(
-        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-      );
-      writeRelevesCache(items);
-      onUpdate(items);
-    },
-    (error) => {
-      try {
-        handleFirestoreError(error, OperationType.LIST, RELEVES_COLLECTION);
-      } catch (wrapped) {
-        if (onError && wrapped instanceof Error) {
-          onError(wrapped);
+  const attach = () => {
+    if (stopped) return;
+
+    unsubscribeSnapshot = onSnapshot(
+      q,
+      (snapshot) => {
+        retryDelayMs = 2000;
+        const items: Releve[] = snapshot.docs
+          .map((docSnap) =>
+            mapDocToReleve(
+              docSnap.id,
+              docSnap.data() as Record<string, unknown>
+            )
+          )
+          .sort(
+            (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+          );
+
+        writeRelevesCache(items);
+        onUpdate(items);
+      },
+      (error) => {
+        try {
+          handleFirestoreError(error, OperationType.LIST, RELEVES_COLLECTION);
+        } catch (wrapped) {
+          if (onError && wrapped instanceof Error) {
+            onError(wrapped);
+          }
+        }
+
+        // Reconnexion automatique si le flux WebChannel a été coupé (4G, veille iOS)
+        if (!stopped) {
+          if (unsubscribeSnapshot) {
+            unsubscribeSnapshot();
+            unsubscribeSnapshot = null;
+          }
+          if (retryTimer) {
+            clearTimeout(retryTimer);
+          }
+          retryTimer = setTimeout(() => {
+            retryDelayMs = Math.min(30_000, retryDelayMs * 2);
+            attach();
+          }, retryDelayMs);
         }
       }
+    );
+  };
+
+  attach();
+
+  return () => {
+    stopped = true;
+    if (retryTimer) {
+      clearTimeout(retryTimer);
+      retryTimer = null;
     }
-  );
+    if (unsubscribeSnapshot) {
+      unsubscribeSnapshot();
+      unsubscribeSnapshot = null;
+    }
+  };
 }
 
 /** Enregistre un nouveau relevé dans Firestore (visible en direct sur tous les téléphones) */

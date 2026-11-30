@@ -330,8 +330,14 @@ export const MapView: React.FC<MapViewProps> = ({
           ))}
         </MapContainer>
 
+        {/* Voile discret en haut pour garder l'heure/batterie iOS lisible sous l'encoche / Dynamic Island transparente */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[350] h-[calc(env(safe-area-inset-top)+1.5rem)] bg-gradient-to-b from-black/30 via-black/10 to-transparent md:hidden"
+        />
+
         {/* Barre supérieure flottante : filtre par parfum */}
-        <div className="pointer-events-none absolute top-[max(0.75rem,env(safe-area-inset-top))] right-0 left-3 z-[400] flex flex-col gap-2 sm:right-3">
+        <div className="pointer-events-none absolute top-[max(0.75rem,calc(env(safe-area-inset-top)+0.375rem))] right-0 left-3 z-[400] flex flex-col gap-2 sm:right-3">
           <div className="pointer-events-auto flex items-center gap-1.5 overflow-x-auto pr-4 pb-1">
             <button
               type="button"

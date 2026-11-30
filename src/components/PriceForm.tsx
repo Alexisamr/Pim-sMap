@@ -33,6 +33,7 @@ interface PriceFormProps {
   onPositionResolved: (pos: GeoPosition) => void;
   onSaveReleve: (releve: NouveauReleve) => Promise<void>;
   onGoToMap: () => void;
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
 const QUICK_NOTES = [
@@ -51,6 +52,7 @@ export const PriceForm: React.FC<PriceFormProps> = ({
   onPositionResolved,
   onSaveReleve,
   onGoToMap,
+  onDirtyChange,
 }) => {
   const [selectedStore, setSelectedStore] = useState<SelectedStoreDraft | null>(
     initialStore
@@ -72,6 +74,14 @@ export const PriceForm: React.FC<PriceFormProps> = ({
     isBonPlan: boolean;
   } | null>(null);
   const [sessionCount, setSessionCount] = useState<number>(0);
+
+  React.useEffect(() => {
+    const dirty = Boolean(prixInput.trim() || note.trim());
+    onDirtyChange?.(dirty);
+    return () => {
+      onDirtyChange?.(false);
+    };
+  }, [prixInput, note, onDirtyChange]);
 
   const knownStores = useMemo(
     () =>
