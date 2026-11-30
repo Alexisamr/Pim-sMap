@@ -4,7 +4,6 @@ import {
   BookOpen,
   Map as MapIcon,
   Plus,
-  PlusCircle,
   Trophy,
   User,
 } from 'lucide-react';
@@ -16,17 +15,14 @@ import type {
   SelectedStoreDraft,
 } from './types';
 import {
-  addParfum,
   addReleve,
   deleteReleve,
-  downloadRelevesCSV,
   getDeviceClientId,
-  getParfums,
   getReleves,
-  subscribeParfums,
   subscribeReleves,
   updateReleve,
 } from './services/dataService';
+import { DEFAULT_PARFUMS } from './utils/pricing';
 import { requestUserLocation } from './services/geolocationService';
 import { BiscuitLogo } from './components/BiscuitLogo';
 import { MapView } from './components/Map';
@@ -35,8 +31,11 @@ import { Catalog } from './components/Catalog';
 import { Ranking } from './components/Ranking';
 import { Profile } from './components/Profile';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { usePWAInstall } from './hooks/usePWAInstall';
 
 const DARK_MODE_STORAGE_KEY = 'pimsmap_theme_v1';
+const IOS_TIP_DISMISSED_KEY = 'pimsmap_ios_tip_dismissed_v1';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -81,13 +80,13 @@ class AppErrorBoundary extends Component<
 function PimMapContent() {
   const [activeTab, setActiveTab] = useState<AppTab>('map');
   const [releves, setReleves] = useState<Releve[]>(() => getReleves());
-  const [parfums, setParfums] = useState<string[]>(() => getParfums());
+  const parfums = DEFAULT_PARFUMS;
   const [clientId] = useState<string>(() => getDeviceClientId());
 
-  // Thème clair par défaut, mode sombre en option persistée
+  // Mode sombre chocolat activé par défaut (mode clair en option persistée)
   const [darkMode, setDarkMode] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return window.localStorage.getItem(DARK_MODE_STORAGE_KEY) === 'dark';
+    if (typeof window === 'undefined') return true;
+    return window.localStorage.getItem(DARK_MODE_STORAGE_KEY) !== 'light';
   });
 
   // Géolocalisation partagée entre Carte et Ajout
@@ -100,6 +99,12 @@ function PimMapContent() {
   const [draftParfum, setDraftParfum] = useState<string | null>(null);
   const [formSessionKey, setFormSessionKey] = useState<number>(0);
 
+  const { isIOS, isInstalled } = usePWAInstall();
+  const [iosTipDismissed, setIosTipDismissed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.localStorage.getItem(IOS_TIP_DISMISSED_KEY) === '1';
+  });
+
   useEffect(() => {
     const root = document.documentElement;
     if (darkMode) {
@@ -109,6 +114,14 @@ function PimMapContent() {
       root.classList.remove('dark');
       window.localStorage.setItem(DARK_MODE_STORAGE_KEY, 'light');
     }
+
+    // Synchronise la couleur de la barre d'état iOS / Safari avec le thème actif
+    const targetColor = darkMode ? '#1A110D' : '#FFF9F0';
+    document
+      .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+      .forEach((meta) => {
+        meta.content = targetColor;
+      });
   }, [darkMode]);
 
   useEffect(() => {
@@ -120,13 +133,9 @@ function PimMapContent() {
     const unsubReleves = subscribeReleves((remoteReleves) => {
       setReleves(remoteReleves);
     });
-    const unsubParfums = subscribeParfums((remoteParfums) => {
-      setParfums(remoteParfums);
-    });
 
     return () => {
       unsubReleves();
-      unsubParfums();
     };
   }, []);
 
@@ -150,6 +159,30 @@ function PimMapContent() {
         setUserPosition(result.position);
       }
     })();
+
+    // Quand l'utilisateur rouvre l'app depuis l'écran d'accueil iPhone, rafraîchir si déjà autorisé
+    const handleVisibilityChange = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (typeof navigator !== 'undefined' && navigator.permissions?.query) {
+        void navigator.permissions
+          .query({ name: 'geolocation' })
+          .then((status) => {
+            if (status.state === 'granted') {
+              void requestUserLocation(5500).then((res) => {
+                if (res.position) setUserPosition(res.position);
+              });
+            }
+          })
+          .catch(() => {
+            // Safari iOS ancien ne supporte pas toujours permissions.query
+          });
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, []);
 
   const openAddScreen = (opts?: {
@@ -180,11 +213,6 @@ function PimMapContent() {
     await deleteReleve(id);
   };
 
-  const handleAddParfum = async (name: string) => {
-    const updated = await addParfum(name);
-    setParfums(updated);
-  };
-
   const desktopNavItems: { id: AppTab; label: string }[] = [
     { id: 'map', label: 'Carte' },
     { id: 'catalog', label: 'Catalogue' },
@@ -199,13 +227,19 @@ function PimMapContent() {
   }[] = [
     { id: 'map', label: 'Carte', icon: MapIcon },
     { id: 'catalog', label: 'Catalogue', icon: BookOpen },
-    { id: 'add', label: 'Ajouter', icon: PlusCircle },
+    { id: 'add', label: 'Ajouter', icon: Plus },
     { id: 'ranking', label: 'Classement', icon: Trophy },
     { id: 'profile', label: 'Profil', icon: User },
   ];
 
   return (
-    <div className="min-h-dvh bg-[#FFF9F0] text-[#2E1A14] transition-colors dark:bg-[#1A110D] dark:text-[#FAF0E6]">
+    <div
+      className={`bg-[#FFF9F0] text-[#2E1A14] transition-colors dark:bg-[#1A110D] dark:text-[#FAF0E6] ${
+        activeTab === 'map'
+          ? 'flex h-dvh flex-col overflow-hidden pb-[calc(68px+env(safe-area-inset-bottom))] md:block md:h-auto md:min-h-dvh md:overflow-visible md:pb-0'
+          : 'min-h-dvh'
+      }`}
+    >
       <OfflineIndicator />
 
       {/* Barre supérieure desktop (contrat 3 zones : Marque — Liens — Action principale) */}
@@ -259,9 +293,9 @@ function PimMapContent() {
         </div>
       </header>
 
-      {/* En-tête mobile léger et non-fixe */}
+      {/* En-tête mobile léger avec zone de sécurité iOS et bouton d'ajout sur l'écran d'accueil */}
       {activeTab !== 'map' && (
-        <div className="flex items-center justify-between border-b border-[#ECDCC9] bg-white px-4 py-3 md:hidden dark:border-[#3A271E] dark:bg-[#221510]">
+        <div className="flex items-center justify-between gap-2 border-b border-[#ECDCC9] bg-white px-4 pb-3 pt-safe md:hidden dark:border-[#3A271E] dark:bg-[#221510]">
           <button
             type="button"
             onClick={() => setActiveTab('map')}
@@ -272,16 +306,44 @@ function PimMapContent() {
               Pim's<span className="text-[#D94E04] dark:text-[#FB923C]">Map</span>
             </span>
           </button>
+
+          <PWAInstallButton variant="compact" />
+        </div>
+      )}
+
+      {/* Bandeau discret sur iPhone/iPad Safari (masqué une fois ajouté sur l'écran d'accueil) */}
+      {activeTab === 'map' && isIOS && !isInstalled && !iosTipDismissed && (
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#ECDCC9] bg-[#FFF4E4] px-3.5 py-2 pt-safe text-xs md:hidden dark:border-[#3A271E] dark:bg-[#261812]">
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-semibold text-[#2E1A14] dark:text-[#FAF0E6]">
+              Ajouter Pim'sMap sur iPhone
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <PWAInstallButton variant="compact" />
+            <button
+              type="button"
+              aria-label="Masquer le conseil écran d'accueil"
+              onClick={() => {
+                setIosTipDismissed(true);
+                window.localStorage.setItem(IOS_TIP_DISMISSED_KEY, '1');
+              }}
+              className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg text-[#7A5B4B] hover:bg-[#FCEAD5] dark:text-[#C8AE9E]"
+            >
+              ✕
+            </button>
+          </div>
         </div>
       )}
 
       {/* Contenu principal avec transition d'entrée douce sans écran blanc */}
-      <main>
+      <main className={activeTab === 'map' ? 'flex-1 min-h-0' : ''}>
         <motion.div
           key={activeTab}
           initial={{ opacity: 0.85, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
+          className={activeTab === 'map' ? 'h-full' : ''}
         >
           {activeTab === 'map' && (
             <MapView
@@ -313,7 +375,6 @@ function PimMapContent() {
             <Catalog
               parfums={parfums}
               releves={releves}
-              onAddParfum={(name) => void handleAddParfum(name)}
               onAddPriceForParfum={(p) => openAddScreen({ parfum: p })}
             />
           )}
@@ -334,7 +395,6 @@ function PimMapContent() {
               onToggleDarkMode={() => setDarkMode((d) => !d)}
               onUpdateReleve={handleUpdateReleve}
               onDeleteReleve={handleDeleteReleve}
-              onExportCSV={() => downloadRelevesCSV(releves)}
             />
           )}
         </motion.div>
@@ -345,32 +405,46 @@ function PimMapContent() {
         aria-label="Navigation mobile"
         className="fixed right-0 bottom-0 left-0 z-[700] border-t border-[#ECDCC9] bg-white/95 backdrop-blur-md pb-safe md:hidden dark:border-[#3A271E] dark:bg-[#221510]/95"
       >
-        <div className="grid h-16 grid-cols-5 items-center">
+        <div className="grid h-[68px] grid-cols-[1fr_1fr_auto_1fr_1fr] items-center px-1">
           {mobileTabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
             const isAddTab = tab.id === 'add';
+
+            if (isAddTab) {
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => openAddScreen()}
+                  className={`mx-1 flex min-h-[50px] min-w-[78px] flex-col items-center justify-center gap-0.5 rounded-2xl border-2 px-3 py-1.5 transition-all active:scale-95 ${
+                    active
+                      ? 'border-[#D94E04] bg-[#D94E04] text-white shadow-sm dark:border-[#FB923C] dark:bg-[#E85D04]'
+                      : 'border-[#D94E04] bg-[#FFF8F0] text-[#D94E04] hover:bg-[#FFF0DF] dark:border-[#FB923C] dark:bg-[#2B1911] dark:text-[#FB923C]'
+                  }`}
+                >
+                  <Icon className="h-5 w-5 stroke-[2.6]" />
+                  <span className="text-[11px] font-bold leading-none tracking-tight whitespace-nowrap">
+                    {tab.label}
+                  </span>
+                </button>
+              );
+            }
+
             return (
               <button
                 key={tab.id}
                 type="button"
                 aria-current={active ? 'page' : undefined}
-                onClick={() =>
-                  isAddTab ? openAddScreen() : setActiveTab(tab.id)
-                }
+                onClick={() => setActiveTab(tab.id)}
                 className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 transition-colors ${
                   active
                     ? 'text-[#D94E04] dark:text-[#FB923C]'
                     : 'text-[#7A5B4B] dark:text-[#C8AE9E]'
                 }`}
               >
-                <Icon
-                  className={
-                    isAddTab
-                      ? 'h-6 w-6 stroke-[2.3]'
-                      : 'h-[22px] w-[22px]'
-                  }
-                />
+                <Icon className="h-[22px] w-[22px]" />
                 <span className="text-[11px] font-semibold leading-none tracking-tight whitespace-nowrap">
                   {tab.label}
                 </span>

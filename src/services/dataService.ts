@@ -12,7 +12,6 @@ import { db, handleFirestoreError, OperationType } from '../firebase';
 import type { MagasinResume, NouveauReleve, Releve } from '../types';
 import {
   DEFAULT_PARFUMS,
-  generateCSV,
   groupRelevesByStore,
 } from '../utils/pricing';
 
@@ -363,20 +362,4 @@ export async function addParfum(nom: string): Promise<string[]> {
   }
 
   return next;
-}
-
-/** Déclenche le téléchargement d'un fichier CSV des relevés */
-export function downloadRelevesCSV(releves: Releve[]): void {
-  if (!isBrowser()) return;
-  const csv = generateCSV(releves);
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  const stamp = new Date().toISOString().slice(0, 10);
-  link.href = url;
-  link.download = `pimsmap-releves-${stamp}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
 }

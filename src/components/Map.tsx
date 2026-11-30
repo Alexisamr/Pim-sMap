@@ -193,7 +193,7 @@ export const MapView: React.FC<MapViewProps> = ({
   };
 
   return (
-    <div className="relative flex h-[calc(100dvh-64px)] w-full overflow-hidden md:h-[calc(100dvh-68px)]">
+    <div className="relative flex h-full w-full overflow-hidden md:h-[calc(100dvh-68px)]">
       {/* Panneau latéral desktop : liste des magasins et filtres */}
       <aside className="hidden w-96 shrink-0 flex-col border-r border-[#ECDCC9] bg-[#FFF9F0] dark:border-[#3A271E] dark:bg-[#1E1410] lg:flex">
         <div className="border-b border-[#ECDCC9] px-5 py-4 dark:border-[#3A271E]">
@@ -294,10 +294,10 @@ export const MapView: React.FC<MapViewProps> = ({
           zoom={14}
           scrollWheelZoom
           className="h-full w-full"
-          zoomControl={true}
+          zoomControl={false}
         >
           <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
             url={TILE_URL}
           />
 
@@ -331,7 +331,7 @@ export const MapView: React.FC<MapViewProps> = ({
         </MapContainer>
 
         {/* Barre supérieure flottante : filtre par parfum */}
-        <div className="pointer-events-none absolute top-3 right-0 left-14 z-[400] flex flex-col gap-2 sm:right-3 sm:left-16">
+        <div className="pointer-events-none absolute top-[max(0.75rem,env(safe-area-inset-top))] right-0 left-3 z-[400] flex flex-col gap-2 sm:right-3">
           <div className="pointer-events-auto flex items-center gap-1.5 overflow-x-auto pr-4 pb-1">
             <button
               type="button"
@@ -368,12 +368,6 @@ export const MapView: React.FC<MapViewProps> = ({
               {geoError}
             </div>
           )}
-
-          {releves.length === 0 && (
-            <div className="pointer-events-auto mr-3 max-w-sm rounded-2xl bg-white/95 px-3.5 py-2 text-xs font-medium text-[#4A2518] shadow-md backdrop-blur-xs md:hidden dark:bg-[#2A1B14]/95 dark:text-[#FAF0E6]">
-              Aucune découverte enregistrée. Touchez « Ajouter un prix » pour démarrer la carte !
-            </div>
-          )}
         </div>
 
         {/* Légende discrète des couleurs de prix (bas gauche) */}
@@ -397,8 +391,8 @@ export const MapView: React.FC<MapViewProps> = ({
           )}
         </div>
 
-        {/* Boutons d'action flottants en zone pouce */}
-        <div className="absolute right-3.5 bottom-8 z-[400] flex flex-col items-end gap-2.5">
+        {/* Bouton de géolocalisation en zone pouce */}
+        <div className="absolute right-3.5 bottom-6 z-[400]">
           <button
             type="button"
             onClick={handleRecenter}
@@ -408,15 +402,6 @@ export const MapView: React.FC<MapViewProps> = ({
             <Crosshair
               className={`h-5 w-5 ${geoLoading ? 'animate-spin text-[#D94E04]' : ''}`}
             />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onAddPrice()}
-            className="inline-flex min-h-[52px] items-center gap-2 rounded-2xl bg-[#D94E04] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-[#D94E04]/30 transition-transform hover:bg-[#B84102] active:scale-[0.98] whitespace-nowrap md:hidden"
-          >
-            <Plus className="h-5 w-5 shrink-0" />
-            <span>Ajouter un prix</span>
           </button>
         </div>
 

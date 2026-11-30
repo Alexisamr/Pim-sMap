@@ -8,7 +8,6 @@ import {
   computeRankings,
   evaluateGoodDeal,
   formatPrix,
-  generateCSV,
   getParfumAccent,
   getPriceLevel,
   groupRelevesByStore,
@@ -144,16 +143,9 @@ test('parseOverpassShops extracts, deduplicates, infers enseigne, and sorts by d
   assert.ok(calculateDistanceMeters(48.853, 2.369, 48.8531, 2.3691) < 30);
 });
 
-test('generateCSV produces valid UTF-8 BOM CSV with escaped quotes', () => {
-  const csv = generateCSV([
-    {
-      ...sampleReleves[0],
-      note: 'Promo "choc", -20%',
-    },
-  ]);
-  assert.ok(csv.startsWith('\uFEFFID,Date,Parfum'));
-  assert.ok(csv.includes('"Promo ""choc"", -20%"'));
+test('formatPrix formats euro amounts in French locale', () => {
   assert.equal(formatPrix(1.5), '1,50 €');
+  assert.equal(formatPrix(2), '2,00 €');
 });
 
 test('getParfumAccent uses yellow for Pim’s Poire', () => {

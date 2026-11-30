@@ -324,7 +324,7 @@ export const PriceForm: React.FC<PriceFormProps> = ({
                 id="pims-format-select"
                 value={format}
                 onChange={(e) => setFormat(e.target.value)}
-                className="mt-1.5 min-h-[54px] w-full rounded-2xl border border-[#DFCBB5] bg-[#FFFDF9] px-3.5 text-sm font-semibold text-[#2E1A14] focus:border-[#D94E04] focus:outline-none focus:ring-2 focus:ring-[#D94E04]/25 dark:border-[#4B3429] dark:bg-[#1A110D] dark:text-[#FAF0E6]"
+                className="mt-1.5 min-h-[54px] w-full rounded-2xl border border-[#DFCBB5] bg-[#FFFDF9] px-3.5 text-base md:text-sm font-semibold text-[#2E1A14] focus:border-[#D94E04] focus:outline-none focus:ring-2 focus:ring-[#D94E04]/25 dark:border-[#4B3429] dark:bg-[#1A110D] dark:text-[#FAF0E6]"
               >
                 {DEFAULT_FORMATS.map((fmt) => (
                   <option key={fmt} value={fmt}>
@@ -369,7 +369,7 @@ export const PriceForm: React.FC<PriceFormProps> = ({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Ex. En promo -20%, dernière boîte en rayon..."
-              className="mt-1.5 min-h-[46px] w-full rounded-2xl border border-[#DFCBB5] bg-[#FFFDF9] px-3.5 text-sm text-[#2E1A14] placeholder:text-[#A48878] focus:border-[#D94E04] focus:outline-none focus:ring-2 focus:ring-[#D94E04]/20 dark:border-[#4B3429] dark:bg-[#1A110D] dark:text-[#FAF0E6]"
+              className="mt-1.5 min-h-[46px] w-full rounded-2xl border border-[#DFCBB5] bg-[#FFFDF9] px-3.5 text-base md:text-sm text-[#2E1A14] placeholder:text-[#A48878] focus:border-[#D94E04] focus:outline-none focus:ring-2 focus:ring-[#D94E04]/20 dark:border-[#4B3429] dark:bg-[#1A110D] dark:text-[#FAF0E6]"
             />
             <div className="mt-2 flex flex-wrap gap-1.5">
               {QUICK_NOTES.map((quick) => (

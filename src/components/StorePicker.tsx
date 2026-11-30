@@ -302,7 +302,7 @@ export const StorePicker: React.FC<StorePickerProps> = ({
                 if (manualError) setManualError(null);
               }}
               placeholder="Ex. Carrefour City Bastille"
-              className="mt-1.5 min-h-[46px] w-full rounded-2xl border border-[#DFCBB5] bg-[#FFFDF9] px-3.5 text-sm text-[#2E1A14] placeholder:text-[#A48878] focus:border-[#D94E04] focus:outline-none focus:ring-2 focus:ring-[#D94E04]/20 dark:border-[#4B3429] dark:bg-[#1A110D] dark:text-[#FAF0E6]"
+              className="mt-1.5 min-h-[46px] w-full rounded-2xl border border-[#DFCBB5] bg-[#FFFDF9] px-3.5 text-base md:text-sm text-[#2E1A14] placeholder:text-[#A48878] focus:border-[#D94E04] focus:outline-none focus:ring-2 focus:ring-[#D94E04]/20 dark:border-[#4B3429] dark:bg-[#1A110D] dark:text-[#FAF0E6]"
             />
             {manualError && (
               <p className="mt-1 text-xs font-medium text-[#B91C1C] dark:text-[#F87171]">
@@ -322,7 +322,7 @@ export const StorePicker: React.FC<StorePickerProps> = ({
               id="manual-store-enseigne"
               value={manualEnseigne}
               onChange={(e) => setManualEnseigne(e.target.value)}
-              className="mt-1.5 min-h-[46px] w-full rounded-2xl border border-[#DFCBB5] bg-[#FFFDF9] px-3.5 text-sm text-[#2E1A14] focus:border-[#D94E04] focus:outline-none focus:ring-2 focus:ring-[#D94E04]/20 dark:border-[#4B3429] dark:bg-[#1A110D] dark:text-[#FAF0E6]"
+              className="mt-1.5 min-h-[46px] w-full rounded-2xl border border-[#DFCBB5] bg-[#FFFDF9] px-3.5 text-base md:text-sm text-[#2E1A14] focus:border-[#D94E04] focus:outline-none focus:ring-2 focus:ring-[#D94E04]/20 dark:border-[#4B3429] dark:bg-[#1A110D] dark:text-[#FAF0E6]"
             >
               {ENSEIGNES_LIST.map((ens) => (
                 <option key={ens} value={ens}>

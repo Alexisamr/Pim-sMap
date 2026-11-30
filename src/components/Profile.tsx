@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import {
   Award,
   Check,
-  Download,
   Edit2,
   Moon,
   Sun,
@@ -28,7 +27,6 @@ interface ProfileProps {
   onToggleDarkMode: () => void;
   onUpdateReleve: (id: string, data: Partial<Omit<Releve, 'id'>>) => Promise<void>;
   onDeleteReleve: (id: string) => Promise<void>;
-  onExportCSV: () => void;
 }
 
 export const Profile: React.FC<ProfileProps> = ({
@@ -39,7 +37,6 @@ export const Profile: React.FC<ProfileProps> = ({
   onToggleDarkMode,
   onUpdateReleve,
   onDeleteReleve,
-  onExportCSV,
 }) => {
   const [scope, setScope] = useState<'mine' | 'all'>('all');
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -97,25 +94,13 @@ export const Profile: React.FC<ProfileProps> = ({
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pt-5 pb-28 md:px-8 md:pt-8 md:pb-12">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-[#2E1A14] sm:text-3xl dark:text-[#FAF0E6]">
-            Mon profil & Historique
-          </h1>
-          <p className="mt-1 text-sm text-[#6B4E3F] dark:text-[#C8AE9E]">
-            Retrouvez vos découvertes, celles de la communauté et vos badges.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={onExportCSV}
-          disabled={releves.length === 0}
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl border border-[#E7D5C1] bg-white px-4 py-2 text-sm font-semibold text-[#4A2518] transition-colors hover:bg-[#FFF2E4] disabled:opacity-50 whitespace-nowrap shrink-0 dark:border-[#493227] dark:bg-[#241712] dark:text-[#FAF0E6] dark:hover:bg-[#35231B]"
-        >
-          <Download className="h-4 w-4 text-[#D94E04]" />
-          <span>Exporter en CSV</span>
-        </button>
+      <div>
+        <h1 className="font-display text-2xl font-bold text-[#2E1A14] sm:text-3xl dark:text-[#FAF0E6]">
+          Mon profil & Historique
+        </h1>
+        <p className="mt-1 text-sm text-[#6B4E3F] dark:text-[#C8AE9E]">
+          Retrouvez vos découvertes, celles de la communauté et vos badges.
+        </p>
       </div>
 
       {/* Compteurs clés */}
@@ -325,7 +310,7 @@ export const Profile: React.FC<ProfileProps> = ({
                           <select
                             value={editParfum}
                             onChange={(e) => setEditParfum(e.target.value)}
-                            className="mt-1 min-h-[44px] w-full rounded-xl border border-[#DFCBB5] bg-[#FFFDF9] px-3 text-sm text-[#2E1A14] dark:border-[#4B3429] dark:bg-[#1A110D] dark:text-[#FAF0E6]"
+                            className="mt-1 min-h-[44px] w-full rounded-xl border border-[#DFCBB5] bg-[#FFFDF9] px-3 text-base md:text-sm text-[#2E1A14] dark:border-[#4B3429] dark:bg-[#1A110D] dark:text-[#FAF0E6]"
                           >
                             {Array.from(new Set([...parfums, rel.parfum])).map(
                               (p) => (
@@ -347,7 +332,7 @@ export const Profile: React.FC<ProfileProps> = ({
                             onChange={(e) =>
                               setEditPrix(e.target.value.replace(/[^0-9.,]/g, ''))
                             }
-                            className="mt-1 min-h-[44px] w-full rounded-xl border border-[#DFCBB5] bg-[#FFFDF9] px-3 text-sm font-bold tabular-nums text-[#2E1A14] dark:border-[#4B3429] dark:bg-[#1A110D] dark:text-[#FAF0E6]"
+                            className="mt-1 min-h-[44px] w-full rounded-xl border border-[#DFCBB5] bg-[#FFFDF9] px-3 text-base md:text-sm font-bold tabular-nums text-[#2E1A14] dark:border-[#4B3429] dark:bg-[#1A110D] dark:text-[#FAF0E6]"
                           />
                         </div>
                         <div>
@@ -358,7 +343,7 @@ export const Profile: React.FC<ProfileProps> = ({
                             type="text"
                             value={editMagasin}
                             onChange={(e) => setEditMagasin(e.target.value)}
-                            className="mt-1 min-h-[44px] w-full rounded-xl border border-[#DFCBB5] bg-[#FFFDF9] px-3 text-sm text-[#2E1A14] dark:border-[#4B3429] dark:bg-[#1A110D] dark:text-[#FAF0E6]"
+                            className="mt-1 min-h-[44px] w-full rounded-xl border border-[#DFCBB5] bg-[#FFFDF9] px-3 text-base md:text-sm text-[#2E1A14] dark:border-[#4B3429] dark:bg-[#1A110D] dark:text-[#FAF0E6]"
                           />
                         </div>
                         <div>
@@ -368,7 +353,7 @@ export const Profile: React.FC<ProfileProps> = ({
                           <select
                             value={editEnseigne}
                             onChange={(e) => setEditEnseigne(e.target.value)}
-                            className="mt-1 min-h-[44px] w-full rounded-xl border border-[#DFCBB5] bg-[#FFFDF9] px-3 text-sm text-[#2E1A14] dark:border-[#4B3429] dark:bg-[#1A110D] dark:text-[#FAF0E6]"
+                            className="mt-1 min-h-[44px] w-full rounded-xl border border-[#DFCBB5] bg-[#FFFDF9] px-3 text-base md:text-sm text-[#2E1A14] dark:border-[#4B3429] dark:bg-[#1A110D] dark:text-[#FAF0E6]"
                           >
                             {ENSEIGNES_LIST.map((ens) => (
                               <option key={ens} value={ens}>
@@ -384,7 +369,7 @@ export const Profile: React.FC<ProfileProps> = ({
                           <select
                             value={editFormat}
                             onChange={(e) => setEditFormat(e.target.value)}
-                            className="mt-1 min-h-[44px] w-full rounded-xl border border-[#DFCBB5] bg-[#FFFDF9] px-3 text-sm text-[#2E1A14] dark:border-[#4B3429] dark:bg-[#1A110D] dark:text-[#FAF0E6]"
+                            className="mt-1 min-h-[44px] w-full rounded-xl border border-[#DFCBB5] bg-[#FFFDF9] px-3 text-base md:text-sm text-[#2E1A14] dark:border-[#4B3429] dark:bg-[#1A110D] dark:text-[#FAF0E6]"
                           >
                             {Array.from(
                               new Set([...DEFAULT_FORMATS, rel.format])
@@ -403,7 +388,7 @@ export const Profile: React.FC<ProfileProps> = ({
                             type="text"
                             value={editNote}
                             onChange={(e) => setEditNote(e.target.value)}
-                            className="mt-1 min-h-[44px] w-full rounded-xl border border-[#DFCBB5] bg-[#FFFDF9] px-3 text-sm text-[#2E1A14] dark:border-[#4B3429] dark:bg-[#1A110D] dark:text-[#FAF0E6]"
+                            className="mt-1 min-h-[44px] w-full rounded-xl border border-[#DFCBB5] bg-[#FFFDF9] px-3 text-base md:text-sm text-[#2E1A14] dark:border-[#4B3429] dark:bg-[#1A110D] dark:text-[#FAF0E6]"
                           />
                         </div>
                       </div>

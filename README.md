@@ -8,9 +8,9 @@ Application web mobile-first (PWA installable sur smartphone) permettant de rece
 - **Carte interactive (Leaflet + OpenStreetMap)** : affichage des magasins découverts par la communauté avec le meilleur prix visible sur chaque marqueur (vert = bas, orange = moyen, rouge = cher par rapport à la moyenne globale) et position GPS en temps réel.
 - **Détection automatique du magasin en 4G (API Overpass)** : repérage des supermarchés, épiceries et boulangeries autour de l'utilisateur avec repli réseau 4G/Wi-Fi en intérieur et bouton « Saisir manuellement » accessible à tout moment.
 - **Ajout rapide en rafale** : possibilité d'enregistrer plusieurs parfums à la suite dans un même magasin, avec alerte « Bon plan » lorsque le prix saisi est inférieur à la moyenne.
-- **Catalogue des parfums** : prix moyen, prix minimum (et magasin associé), prix maximum, recherche, filtres et ajout de nouveaux parfums partagés.
+- **Catalogue des parfums** : prix moyen, prix minimum (et magasin associé) et prix maximum pour les 4 parfums officiels (Orange, Framboise, Fraise, Poire).
 - **Classement** : Top 10 des magasins les moins chers, Top 10 des plus chers, moyenne globale et comparaison par enseigne.
-- **Profil & Historique** : édition/suppression des relevés, statistiques personnelles, badges ludiques, export CSV et mode sombre.
+- **Profil & Historique** : édition/suppression des relevés, statistiques personnelles, badges ludiques et mode sombre/clair.
 - **PWA installable** : manifest complet, service worker (`vite-plugin-pwa`), icônes Android/iOS, fonctionnement hors ligne et bouton d'installation intégré.
 
 ## Lancer le projet en local
