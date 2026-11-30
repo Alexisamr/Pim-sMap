@@ -1,23 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <rect width="512" height="512" rx="112" fill="#FFF4E4"/>
+  <rect width="512" height="512" rx="112" fill="#1A0E07"/>
+  <!-- Épingle carte chocolat -->
+  <path d="M256 72C158 72 86 144 86 240C86 334 196 426 244 464C251 470 261 470 268 464C316 426 426 334 426 240C426 144 354 72 256 72Z" fill="#3A1D12" stroke="#5C3120" stroke-width="10"/>
   <!-- Génoise dorée -->
-  <circle cx="256" cy="270" r="174" fill="#E8A95B"/>
-  <circle cx="256" cy="264" r="168" fill="#F4C078"/>
-  <!-- Dôme de marmelade orange -->
-  <circle cx="256" cy="248" r="138" fill="#E85D04"/>
-  <!-- Coque chocolat craquante -->
-  <circle cx="256" cy="242" r="126" fill="#4A2518"/>
-  <path d="M168 188C194 148 258 134 316 156C336 164 352 178 362 194C334 176 296 168 256 170C216 172 186 184 168 188Z" fill="#6B3725"/>
-  <!-- Croque gourmand révélant la confiture orange -->
-  <circle cx="348" cy="176" r="46" fill="#E85D04"/>
-  <circle cx="364" cy="162" r="34" fill="#FFF4E4"/>
-  <!-- Petit sourire mascotte -->
-  <circle cx="220" cy="236" r="13" fill="#FFF9F0"/>
-  <circle cx="292" cy="236" r="13" fill="#FFF9F0"/>
-  <circle cx="223" cy="234" r="5" fill="#2E1A14"/>
-  <circle cx="295" cy="234" r="5" fill="#2E1A14"/>
-  <path d="M226 272C240 292 272 292 286 272" stroke="#FFF9F0" stroke-width="14" stroke-linecap="round"/>
-  <!-- Touches joues framboise -->
-  <ellipse cx="192" cy="260" rx="14" ry="8" fill="#C81D4E" fill-opacity="0.7"/>
-  <ellipse cx="320" cy="260" rx="14" ry="8" fill="#C81D4E" fill-opacity="0.7"/>
+  <circle cx="256" cy="236" r="128" fill="#E8A95B"/>
+  <!-- Marmelade orange -->
+  <circle cx="256" cy="226" r="106" fill="#E85D04"/>
+  <!-- Nappage chocolat noir -->
+  <path d="M150 226C150 167 197 120 256 120C284 120 310 131 329 149C318 165 322 186 338 197C347 203 356 204 362 203C362 211 362 218 362 226C362 248 344 264 316 260C286 256 264 274 234 276C198 278 150 258 150 226Z" fill="#4A2518"/>
+  <!-- Reflet brillant -->
+  <path d="M180 190C196 156 232 138 272 142C242 152 214 170 198 196C190 198 184 195 180 190Z" fill="#703B27"/>
+  <!-- Croque gourmand -->
+  <circle cx="336" cy="144" r="32" fill="#1A0E07"/>
 </svg>
