@@ -1,19 +1,20 @@
 import React from 'react';
-import pimsLogoUrl from '../assets/pimsmap-logo.png';
+import appleTouchIconUrl from '../assets/apple-touch-icon.png?inline';
 
 interface BiscuitLogoProps {
   className?: string;
 }
 
 /**
- * Logo officiel Pim'sMap (épingle carte chocolat, génoise dorée et marmelade orange).
+ * Logo officiel Pim'sMap — identique à l'icône d'écran d'accueil iPhone
+ * et intégré en ligne dans le bundle pour un affichage instantané sans erreur réseau.
  */
 export const BiscuitLogo: React.FC<BiscuitLogoProps> = ({
   className = 'w-9 h-9',
 }) => {
   return (
     <img
-      src={pimsLogoUrl}
+      src={appleTouchIconUrl}
       alt=""
       aria-hidden="true"
       referrerPolicy="no-referrer"
