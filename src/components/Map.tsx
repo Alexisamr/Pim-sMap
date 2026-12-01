@@ -470,12 +470,17 @@ export const MapView: React.FC<MapViewProps> = ({
                       </div>
                       <p className="mt-0.5 text-xs text-[#7A5B4B] dark:text-[#C8AE9E]">
                         {rel.format} · {formatDateCourte(rel.date)}
-                        {(() => {
-                          const author = resolveAuthorName(rel.clientId, devices);
-                          return author.isNamed ? ` · par ${author.nom}` : '';
-                        })()}
                         {rel.note ? ` · ${rel.note}` : ''}
                       </p>
+                      {(() => {
+                        const author = resolveAuthorName(rel.clientId, devices);
+                        if (!author.isNamed) return null;
+                        return (
+                          <p className="mt-0.5 text-xs font-medium text-[#D94E04] dark:text-[#FB923C]">
+                            Découvert par {author.nom}
+                          </p>
+                        );
+                      })()}
                     </div>
                     <span className="shrink-0 text-base font-bold text-[#2E1A14] tabular-nums dark:text-[#FAF0E6]">
                       {formatPrix(rel.prix)}

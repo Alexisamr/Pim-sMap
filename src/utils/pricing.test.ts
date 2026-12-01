@@ -181,11 +181,30 @@ test('computeContributorRankings ranks devices by discoveries, stores, and deals
     { ...sampleReleves[2], clientId: 'dev-1' },
   ];
   const board = computeContributorRankings(relevesWithAuthors, devices);
-  assert.equal(board.length, 2);
+  assert.equal(board.length, 3);
   assert.equal(board[0].nom, 'Amouri');
   assert.equal(board[0].nombreReleves, 2);
   assert.equal(board[0].magasinsVisites, 2);
   assert.equal(board[0].bonsPlans, 1);
   assert.equal(board[1].nom, 'Camille');
   assert.equal(board[1].nombreReleves, 1);
+  assert.equal(board[2].nom, 'Alexis');
+  assert.equal(board[2].nombreReleves, 0);
 });
+
+test('resolveAuthorName recognizes predefined Alexis device ID and allows Firestore override', () => {
+  const alexisId = 'b464eaee-fddf-4af0-95e9-7cc616c8da61';
+  assert.deepEqual(resolveAuthorName(alexisId, []), {
+    nom: 'Alexis',
+    isNamed: true,
+  });
+  assert.deepEqual(resolveAuthorName(alexisId, [{ id: alexisId, nom: '' }]), {
+    nom: 'Alexis',
+    isNamed: true,
+  });
+  assert.deepEqual(resolveAuthorName(alexisId, [{ id: alexisId, nom: 'Alexis Perso' }]), {
+    nom: 'Alexis Perso',
+    isNamed: true,
+  });
+});
+

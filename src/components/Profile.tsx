@@ -55,9 +55,8 @@ export const Profile: React.FC<ProfileProps> = ({
   const [copiedId, setCopiedId] = useState<boolean>(false);
 
   const currentDeviceName = useMemo(() => {
-    const found = devices.find((d) => d.id === clientId);
-    const trimmed = found?.nom?.trim();
-    return trimmed || null;
+    const resolved = resolveAuthorName(clientId, devices);
+    return resolved.isNamed ? resolved.nom : null;
   }, [devices, clientId]);
 
   const handleCopyDeviceId = async () => {
@@ -262,7 +261,7 @@ export const Profile: React.FC<ProfileProps> = ({
                     </p>
                     <p className="text-xs text-[#7A5B4B] dark:text-[#C8AE9E]">
                       {currentDeviceName
-                        ? 'Nom synchronisé depuis Firestore'
+                        ? 'Téléphone reconnu automatiquement'
                         : 'Associez cet ID dans Firestore (collection devices)'}
                     </p>
                   </div>
@@ -497,7 +496,7 @@ export const Profile: React.FC<ProfileProps> = ({
                         {formatDateCourte(rel.date)}
                         {(() => {
                           const author = resolveAuthorName(rel.clientId, devices);
-                          return author.isNamed ? ` · par ${author.nom}` : '';
+                          return author.isNamed ? ` · découvert par ${author.nom}` : '';
                         })()}
                       </p>
                       {rel.note && (

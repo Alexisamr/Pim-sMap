@@ -335,7 +335,12 @@ export function computeRankings(releves: Releve[]): {
   };
 }
 
-/** Résout le nom d'affichage d'un téléphone à partir de la correspondance Firestore `devices` */
+/** Correspondances appareil -> prénom pré-configurées (complétées/surchargées par Firestore `devices`) */
+export const PREDEFINED_DEVICE_NAMES: Record<string, string> = {
+  'b464eaee-fddf-4af0-95e9-7cc616c8da61': 'Alexis',
+};
+
+/** Résout le nom d'affichage d'un téléphone à partir de Firestore `devices` ou des appareils pré-configurés */
 export function resolveAuthorName(
   clientId: string | undefined,
   devices: DeviceProfile[]
@@ -347,6 +352,10 @@ export function resolveAuthorName(
   const trimmed = match?.nom?.trim();
   if (trimmed) {
     return { nom: trimmed, isNamed: true };
+  }
+  const predefined = PREDEFINED_DEVICE_NAMES[clientId];
+  if (predefined) {
+    return { nom: predefined, isNamed: true };
   }
   const suffix = clientId.slice(-4).toUpperCase();
   return { nom: `Appareil · ${suffix}`, isNamed: false };
@@ -367,6 +376,15 @@ export function computeContributorRankings(
       latestDate: string | null;
     }
   >();
+
+  for (const id of Object.keys(PREDEFINED_DEVICE_NAMES)) {
+    byClient.set(id, {
+      releves: [],
+      stores: new Set<string>(),
+      bonsPlans: 0,
+      latestDate: null,
+    });
+  }
 
   for (const dev of devices) {
     if (dev.id && dev.nom?.trim()) {
