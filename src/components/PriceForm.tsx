@@ -184,7 +184,7 @@ export const PriceForm: React.FC<PriceFormProps> = ({
             <button
               type="button"
               onClick={onGoToMap}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E7D5C1] bg-white px-3 py-1.5 text-xs font-semibold text-[#4A2518] hover:bg-[#FFF2E4] dark:border-[#493227] dark:bg-[#2A1B14] dark:text-[#FAF0E6]"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E7D5C1] bg-white px-3 py-1.5 text-xs font-semibold text-[#4A2518] hover:bg-[#FFF2E4] dark:border-[#493227] dark:bg-[#2A1B14] dark:text-[#FAF0E6] dark:hover:bg-[#3A251B]"
             >
               <MapIcon className="h-3.5 w-3.5 text-[#D94E04]" />
               <span>Voir sur la carte</span>
@@ -278,7 +278,7 @@ export const PriceForm: React.FC<PriceFormProps> = ({
                         ? isPoire
                           ? 'border-[#CA8A04] bg-[#FEF9C3] text-[#713F12] shadow-xs dark:border-[#FACC15] dark:bg-[#42320B] dark:text-[#FEF08A]'
                           : 'border-[#D94E04] bg-[#FFF2E4] text-[#2E1A14] shadow-xs dark:border-[#FB923C] dark:bg-[#3D2215] dark:text-[#FAF0E6]'
-                        : 'border-[#EFE2D2] bg-[#FFFBF6] text-[#5A3E32] hover:bg-[#FAF0E3] dark:border-[#3A271E] dark:bg-[#1C120E] dark:text-[#D5BEB0]'
+                        : 'border-[#EFE2D2] bg-[#FFFBF6] text-[#5A3E32] hover:bg-[#FAF0E3] dark:border-[#3A271E] dark:bg-[#1C120E] dark:text-[#D5BEB0] dark:hover:bg-[#2A1C16]'
                     }`}
                   >
                     <span
@@ -387,7 +387,7 @@ export const PriceForm: React.FC<PriceFormProps> = ({
                   key={quick}
                   type="button"
                   onClick={() => setNote(quick)}
-                  className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-[#ECE0D1] bg-[#FFF9F0] px-2.5 py-1 text-xs font-medium text-[#5A3E32] hover:bg-[#FCEAD5] dark:border-[#3E2A21] dark:bg-[#2C1C15] dark:text-[#D5BEB0]"
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-[#ECE0D1] bg-[#FFF9F0] px-2.5 py-1 text-xs font-medium text-[#5A3E32] hover:bg-[#FCEAD5] dark:border-[#3E2A21] dark:bg-[#2C1C15] dark:text-[#D5BEB0] dark:hover:bg-[#3A261D]"
                 >
                   <Tag className="h-3 w-3 text-[#C81D4E]" />
                   <span>{quick}</span>

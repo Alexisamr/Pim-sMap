@@ -90,3 +90,21 @@ export interface SelectedStoreDraft {
   longitude: number;
   source: 'overpass' | 'manual' | 'map';
 }
+
+export interface DeviceProfile {
+  id: string;
+  nom: string;
+  platform?: string;
+  createdAt?: string;
+  lastSeenAt?: string;
+}
+
+export interface ContributorStats {
+  clientId: string;
+  nom: string;
+  isNamed: boolean;
+  nombreReleves: number;
+  magasinsVisites: number;
+  bonsPlans: number;
+  dernierReleveDate: string | null;
+}

@@ -50,7 +50,7 @@ export const Catalog: React.FC<CatalogProps> = ({
           className={`min-h-[42px] shrink-0 rounded-2xl px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
             selectedFilter === 'ALL'
               ? 'bg-[#4A2518] text-[#FFF9F0] dark:bg-[#E85D04] dark:text-white'
-              : 'bg-white text-[#5A3E32] border border-[#ECDCC9] hover:bg-[#FFF2E4] dark:border-[#3D2920] dark:bg-[#241712] dark:text-[#DEC9BC]'
+              : 'bg-white text-[#5A3E32] border border-[#ECDCC9] hover:bg-[#FFF2E4] dark:border-[#3D2920] dark:bg-[#241712] dark:text-[#DEC9BC] dark:hover:bg-[#332119]'
           }`}
         >
           Tous ({stats.length})
@@ -63,7 +63,7 @@ export const Catalog: React.FC<CatalogProps> = ({
             className={`min-h-[42px] shrink-0 rounded-2xl px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
               selectedFilter === s.parfum
                 ? 'bg-[#D94E04] text-white'
-                : 'bg-white text-[#5A3E32] border border-[#ECDCC9] hover:bg-[#FFF2E4] dark:border-[#3D2920] dark:bg-[#241712] dark:text-[#DEC9BC]'
+                : 'bg-white text-[#5A3E32] border border-[#ECDCC9] hover:bg-[#FFF2E4] dark:border-[#3D2920] dark:bg-[#241712] dark:text-[#DEC9BC] dark:hover:bg-[#332119]'
             }`}
           >
             {s.parfum.replace(/^Pim's\s+/i, '')}

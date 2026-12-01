@@ -211,7 +211,7 @@ export const StorePicker: React.FC<StorePickerProps> = ({
               setShowPickerList((prev) => !prev);
               setManualMode(false);
             }}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#E7D5C1] bg-[#FFF9F0] px-3.5 py-2 text-xs font-semibold text-[#3D241B] transition-colors hover:bg-[#FCEAD5] dark:border-[#493227] dark:bg-[#2F1E17] dark:text-[#FAF0E6]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#E7D5C1] bg-[#FFF9F0] px-3.5 py-2 text-xs font-semibold text-[#3D241B] transition-colors hover:bg-[#FCEAD5] dark:border-[#493227] dark:bg-[#2F1E17] dark:text-[#FAF0E6] dark:hover:bg-[#3D281F]"
           >
             <MapPin className="h-3.5 w-3.5 text-[#D94E04]" />
             <span>
@@ -232,7 +232,7 @@ export const StorePicker: React.FC<StorePickerProps> = ({
               setManualEnseigne(selectedStore.enseigne);
             }
           }}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#E7D5C1] bg-[#FFF9F0] px-3.5 py-2 text-xs font-semibold text-[#3D241B] transition-colors hover:bg-[#FCEAD5] dark:border-[#493227] dark:bg-[#2F1E17] dark:text-[#FAF0E6]"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#E7D5C1] bg-[#FFF9F0] px-3.5 py-2 text-xs font-semibold text-[#3D241B] transition-colors hover:bg-[#FCEAD5] dark:border-[#493227] dark:bg-[#2F1E17] dark:text-[#FAF0E6] dark:hover:bg-[#3D281F]"
         >
           <Edit3 className="h-3.5 w-3.5 text-[#C81D4E]" />
           <span>
@@ -265,7 +265,7 @@ export const StorePicker: React.FC<StorePickerProps> = ({
                 className={`flex min-h-[52px] w-full items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 text-left transition-colors ${
                   isActive
                     ? 'border-[#D94E04] bg-[#FFF2E4] dark:border-[#FB923C] dark:bg-[#3A2216]'
-                    : 'border-[#F0E3D3] bg-[#FFFBF6] hover:bg-[#FAF0E3] dark:border-[#3A271E] dark:bg-[#1E1410]'
+                    : 'border-[#F0E3D3] bg-[#FFFBF6] hover:bg-[#FAF0E3] dark:border-[#3A271E] dark:bg-[#1E1410] dark:hover:bg-[#2B1D17]'
                 }`}
               >
                 <div className="min-w-0">
@@ -365,7 +365,7 @@ export const StorePicker: React.FC<StorePickerProps> = ({
                       setManualEnseigne(ks.enseigne);
                       setManualMode(false);
                     }}
-                    className="min-h-[40px] rounded-xl border border-[#E7D5C1] bg-[#FFF9F0] px-3 py-1.5 text-xs font-medium text-[#4A2518] hover:bg-[#FCEAD5] dark:border-[#493227] dark:bg-[#2F1E17] dark:text-[#FAF0E6]"
+                    className="min-h-[40px] rounded-xl border border-[#E7D5C1] bg-[#FFF9F0] px-3 py-1.5 text-xs font-medium text-[#4A2518] hover:bg-[#FCEAD5] dark:border-[#493227] dark:bg-[#2F1E17] dark:text-[#FAF0E6] dark:hover:bg-[#3D281F]"
                   >
                     {ks.nomMagasin}
                   </button>

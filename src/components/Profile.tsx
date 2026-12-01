@@ -2,13 +2,15 @@ import React, { useMemo, useState } from 'react';
 import {
   Award,
   Check,
+  Copy,
   Edit2,
   Moon,
+  Smartphone,
   Sun,
   Trash2,
   X,
 } from 'lucide-react';
-import type { Releve } from '../types';
+import type { DeviceProfile, Releve } from '../types';
 import {
   buildStoreKey,
   computeBadges,
@@ -16,12 +18,14 @@ import {
   ENSEIGNES_LIST,
   formatDateCourte,
   formatPrix,
+  resolveAuthorName,
 } from '../utils/pricing';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface ProfileProps {
   releves: Releve[];
   parfums: string[];
+  devices: DeviceProfile[];
   clientId: string;
   darkMode: boolean;
   onToggleDarkMode: () => void;
@@ -32,6 +36,7 @@ interface ProfileProps {
 export const Profile: React.FC<ProfileProps> = ({
   releves,
   parfums,
+  devices,
   clientId,
   darkMode,
   onToggleDarkMode,
@@ -47,6 +52,23 @@ export const Profile: React.FC<ProfileProps> = ({
   const [editEnseigne, setEditEnseigne] = useState('');
   const [editNote, setEditNote] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<boolean>(false);
+
+  const currentDeviceName = useMemo(() => {
+    const found = devices.find((d) => d.id === clientId);
+    const trimmed = found?.nom?.trim();
+    return trimmed || null;
+  }, [devices, clientId]);
+
+  const handleCopyDeviceId = async () => {
+    try {
+      await navigator.clipboard.writeText(clientId);
+      setCopiedId(true);
+      window.setTimeout(() => setCopiedId(false), 2000);
+    } catch {
+      // Fallback silencieux si le presse-papier est restreint
+    }
+  };
 
   const myReleves = useMemo(
     () => releves.filter((r) => !r.clientId || r.clientId === clientId),
@@ -96,10 +118,12 @@ export const Profile: React.FC<ProfileProps> = ({
     <div className="mx-auto w-full max-w-6xl px-4 pt-5 pb-28 md:px-8 md:pt-8 md:pb-12">
       <div>
         <h1 className="font-display text-2xl font-bold text-[#2E1A14] sm:text-3xl dark:text-[#FAF0E6]">
-          Mon profil & Historique
+          {currentDeviceName ? `Bonjour, ${currentDeviceName}` : 'Mon profil & Historique'}
         </h1>
         <p className="mt-1 text-sm text-[#6B4E3F] dark:text-[#C8AE9E]">
-          Retrouvez vos découvertes, celles de la communauté et vos badges.
+          {currentDeviceName
+            ? 'Téléphone reconnu automatiquement sans compte ni connexion.'
+            : 'Retrouvez vos découvertes, celles de la communauté et vos badges.'}
         </p>
       </div>
 
@@ -225,6 +249,46 @@ export const Profile: React.FC<ProfileProps> = ({
                   }`}
                 />
               </button>
+            </div>
+
+            {/* Identification de ce téléphone (sans compte) */}
+            <div className="rounded-2xl bg-[#FFF9F0] p-4 dark:bg-[#1C120E]">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <Smartphone className="h-5 w-5 shrink-0 text-[#D94E04] dark:text-[#FB923C]" />
+                  <div>
+                    <p className="text-sm font-semibold text-[#2E1A14] dark:text-[#FAF0E6]">
+                      {currentDeviceName ? currentDeviceName : 'Appareil non associé'}
+                    </p>
+                    <p className="text-xs text-[#7A5B4B] dark:text-[#C8AE9E]">
+                      {currentDeviceName
+                        ? 'Nom synchronisé depuis Firestore'
+                        : 'Associez cet ID dans Firestore (collection devices)'}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleCopyDeviceId()}
+                  aria-label="Copier l'identifiant de cet appareil"
+                  className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border border-[#E7D5C1] bg-white px-3 py-1.5 text-xs font-semibold text-[#4A2518] transition-colors hover:bg-[#FCEAD5] dark:border-[#493227] dark:bg-[#2A1B14] dark:text-[#FAF0E6] dark:hover:bg-[#3A251B]"
+                >
+                  {copiedId ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-[#15803D] dark:text-[#4ADE80]" />
+                      <span>Copié</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>Copier l'ID</span>
+                    </>
+                  )}
+                </button>
+              </div>
+              <p className="mt-2.5 truncate rounded-xl bg-white/80 px-3 py-2 font-mono text-xs text-[#5A3E32] select-all dark:bg-[#241712] dark:text-[#DEC9BC]">
+                {clientId}
+              </p>
             </div>
 
             {/* Installation PWA */}
@@ -431,6 +495,10 @@ export const Profile: React.FC<ProfileProps> = ({
                       <p className="mt-0.5 text-xs text-[#7A5B4B] dark:text-[#C8AE9E]">
                         {rel.nomMagasin} ({rel.enseigne}) · {rel.format} ·{' '}
                         {formatDateCourte(rel.date)}
+                        {(() => {
+                          const author = resolveAuthorName(rel.clientId, devices);
+                          return author.isNamed ? ` · par ${author.nom}` : '';
+                        })()}
                       </p>
                       {rel.note && (
                         <p className="mt-0.5 text-xs italic text-[#6B4E3F] dark:text-[#D4B8A8]">

@@ -65,6 +65,16 @@ service cloud.firestore {
         && data.createdAt is string && data.createdAt.size() >= 10 && data.createdAt.size() <= 40;
     }
 
+    function isValidDevice(data) {
+      return data.keys().hasAll(['id', 'nom', 'platform', 'createdAt', 'lastSeenAt'])
+        && data.keys().hasOnly(['id', 'nom', 'platform', 'createdAt', 'lastSeenAt'])
+        && isValidId(data.id)
+        && data.nom is string && data.nom.size() <= 80
+        && data.platform is string && data.platform.size() >= 1 && data.platform.size() <= 40
+        && data.createdAt is string && data.createdAt.size() >= 10 && data.createdAt.size() <= 40
+        && data.lastSeenAt is string && data.lastSeenAt.size() >= 10 && data.lastSeenAt.size() <= 40;
+    }
+
     // Relevés communautaires Pim'sMap (lecture temps réel publique, écritures strictement validées)
     match /releves/{releveId} {
       allow get: if isValidId(releveId);
@@ -95,6 +105,26 @@ service cloud.firestore {
       allow create: if isValidId(parfumId)
         && isValidParfum(incoming())
         && incoming().id == parfumId;
+    }
+
+    // Appareils enregistrés sans compte (nom attribué manuellement dans la console Firestore)
+    match /devices/{deviceId} {
+      allow get: if isValidId(deviceId);
+      allow list: if true;
+      allow create: if isValidId(deviceId)
+        && isValidDevice(incoming())
+        && incoming().id == deviceId
+        && incoming().nom == '';
+      allow update: if isValidId(deviceId)
+        && isValidDevice(incoming())
+        && incoming().id == deviceId
+        && (!('nom' in existing()) || incoming().nom == existing().nom)
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'id',
+          'platform',
+          'createdAt',
+          'lastSeenAt'
+        ]);
     }
   }
 }

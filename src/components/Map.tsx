@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import type {
+  DeviceProfile,
   GeoPosition,
   MagasinResume,
   PriceLevel,
@@ -27,12 +28,14 @@ import {
   getParfumAccent,
   getPriceLevelLabel,
   groupRelevesByStore,
+  resolveAuthorName,
 } from '../utils/pricing';
 import { DEFAULT_FALLBACK_POSITION } from '../services/geolocationService';
 
 interface MapViewProps {
   releves: Releve[];
   parfums: string[];
+  devices?: DeviceProfile[];
   userPosition: GeoPosition | null;
   geoError: string | null;
   geoLoading: boolean;
@@ -117,6 +120,7 @@ const MapController: React.FC<{
 export const MapView: React.FC<MapViewProps> = ({
   releves,
   parfums,
+  devices = [],
   userPosition,
   geoError,
   geoLoading,
@@ -466,6 +470,10 @@ export const MapView: React.FC<MapViewProps> = ({
                       </div>
                       <p className="mt-0.5 text-xs text-[#7A5B4B] dark:text-[#C8AE9E]">
                         {rel.format} · {formatDateCourte(rel.date)}
+                        {(() => {
+                          const author = resolveAuthorName(rel.clientId, devices);
+                          return author.isNamed ? ` · par ${author.nom}` : '';
+                        })()}
                         {rel.note ? ` · ${rel.note}` : ''}
                       </p>
                     </div>

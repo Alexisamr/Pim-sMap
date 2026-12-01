@@ -1,7 +1,15 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowDownRight, ArrowUpRight, Building2, Trophy } from 'lucide-react';
-import type { Releve, SelectedStoreDraft } from '../types';
 import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Building2,
+  Crown,
+  Trophy,
+  Users,
+} from 'lucide-react';
+import type { DeviceProfile, Releve, SelectedStoreDraft } from '../types';
+import {
+  computeContributorRankings,
   computeRankings,
   formatPrix,
   getPriceLevelLabel,
@@ -9,11 +17,15 @@ import {
 
 interface RankingProps {
   releves: Releve[];
+  devices: DeviceProfile[];
+  currentClientId: string;
   onAddPriceInStore: (store: SelectedStoreDraft) => void;
 }
 
 export const Ranking: React.FC<RankingProps> = ({
   releves,
+  devices,
+  currentClientId,
   onAddPriceInStore,
 }) => {
   const [rankingTab, setRankingTab] = useState<'cheapest' | 'expensive'>(
@@ -23,6 +35,11 @@ export const Ranking: React.FC<RankingProps> = ({
   const { globalAverage, cheapestTop10, expensiveTop10, byEnseigne } = useMemo(
     () => computeRankings(releves),
     [releves]
+  );
+
+  const contributors = useMemo(
+    () => computeContributorRankings(releves, devices),
+    [releves, devices]
   );
 
   const activeList = rankingTab === 'cheapest' ? cheapestTop10 : expensiveTop10;
@@ -81,10 +98,81 @@ export const Ranking: React.FC<RankingProps> = ({
         </div>
       </div>
 
+      {/* Classement automatique des chasseurs de Pim's (sans compte) */}
+      {contributors.length > 0 && (
+        <section className="mt-6 rounded-3xl border border-[#ECDCC9] bg-white p-5 dark:border-[#3D2920] dark:bg-[#241712]">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Users className="h-5 w-5 text-[#D94E04]" />
+              <h2 className="font-display text-lg font-bold text-[#2E1A14] dark:text-[#FAF0E6]">
+                Classement des contributeurs
+              </h2>
+            </div>
+            <span className="text-xs font-medium text-[#7A5B4B] tabular-nums dark:text-[#C8AE9E]">
+              {contributors.length} participant{contributors.length > 1 ? 's' : ''}
+            </span>
+          </div>
+
+          <ol className="mt-4 divide-y divide-[#F2E6D8] dark:divide-[#36241C]">
+            {contributors.map((person, idx) => {
+              const rank = idx + 1;
+              const isMe = person.clientId === currentClientId;
+              return (
+                <li
+                  key={person.clientId}
+                  className={`flex items-center justify-between gap-3 py-3 ${
+                    isMe ? 'rounded-2xl bg-[#FFF6EC] px-3 -mx-3 dark:bg-[#2E1D15]' : ''
+                  }`}
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold tabular-nums ${
+                        rank === 1
+                          ? 'bg-[#FFF0DF] text-[#D94E04] dark:bg-[#44210C] dark:text-[#FDBA74]'
+                          : 'bg-[#F7EFE6] text-[#6B4E3F] dark:bg-[#312018] dark:text-[#C8AE9E]'
+                      }`}
+                    >
+                      {rank === 1 ? <Crown className="h-4 w-4" /> : rank}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className="truncate text-sm font-bold text-[#2E1A14] dark:text-[#FAF0E6]">
+                          {person.nom}
+                        </p>
+                        {isMe && (
+                          <span className="shrink-0 rounded-lg bg-[#D94E04]/15 px-2 py-0.5 text-[11px] font-semibold text-[#D94E04] dark:bg-[#FB923C]/15 dark:text-[#FB923C]">
+                            Ce téléphone
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-xs text-[#7A5B4B] tabular-nums dark:text-[#C8AE9E]">
+                        {person.magasinsVisites} magasin
+                        {person.magasinsVisites > 1 ? 's' : ''} · {person.bonsPlans} bon
+                        {person.bonsPlans > 1 ? 's' : ''} plan
+                        {person.bonsPlans > 1 ? 's' : ''}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="shrink-0 text-right">
+                    <p className="font-display text-lg font-bold text-[#D94E04] tabular-nums dark:text-[#FB923C]">
+                      {person.nombreReleves}
+                    </p>
+                    <p className="text-[11px] text-[#8B6B5B] dark:text-[#B89D8D]">
+                      relevé{person.nombreReleves > 1 ? 's' : ''}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
+
       {releves.length === 0 ? (
         <div className="mt-6 rounded-3xl border border-[#ECDCC9] bg-white p-8 text-center dark:border-[#3D2920] dark:bg-[#241712]">
           <p className="text-sm font-medium text-[#5A3E32] dark:text-[#DEC9BC]">
-            Aucun relevé disponible pour établir un classement. Ajoutez votre premier prix !
+            Aucun relevé disponible pour établir un classement des magasins. Ajoutez votre premier prix !
           </p>
         </div>
       ) : (

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import type {
   AppTab,
+  DeviceProfile,
   GeoPosition,
   NouveauReleve,
   Releve,
@@ -17,9 +18,13 @@ import type {
 import {
   addReleve,
   deleteReleve,
+  ensureDeviceRegistered,
   getDeviceClientId,
+  getDevices,
   getReleves,
+  refreshDevicesFromServer,
   refreshRelevesFromServer,
+  subscribeDevices,
   subscribeReleves,
   updateReleve,
 } from './services/dataService';
@@ -85,6 +90,7 @@ class AppErrorBoundary extends Component<
 function PimMapContent() {
   const [activeTab, setActiveTab] = useState<AppTab>('map');
   const [releves, setReleves] = useState<Releve[]>(() => getReleves());
+  const [devices, setDevices] = useState<DeviceProfile[]>(() => getDevices());
   const parfums = DEFAULT_PARFUMS;
   const [clientId] = useState<string>(() => getDeviceClientId());
 
@@ -145,12 +151,20 @@ function PimMapContent() {
     });
   }, []);
 
-  // Synchronisation temps réel Firestore entre tous les téléphones + rattrapage au réveil / reconnexion
+  // Synchronisation temps réel Firestore (relevés + correspondances appareil -> nom)
   useEffect(() => {
     let active = true;
+    void ensureDeviceRegistered(clientId);
+
     const unsubReleves = subscribeReleves((remoteReleves) => {
       if (active) {
         setReleves(remoteReleves);
+      }
+    });
+
+    const unsubDevices = subscribeDevices((remoteDevices) => {
+      if (active) {
+        setDevices(remoteDevices);
       }
     });
 
@@ -159,6 +173,11 @@ function PimMapContent() {
       void refreshRelevesFromServer().then((fresh) => {
         if (active && fresh) {
           setReleves(fresh);
+        }
+      });
+      void refreshDevicesFromServer().then((freshDevices) => {
+        if (active && freshDevices) {
+          setDevices(freshDevices);
         }
       });
     };
@@ -183,13 +202,14 @@ function PimMapContent() {
     return () => {
       active = false;
       unsubReleves();
+      unsubDevices();
       window.clearInterval(intervalId);
       document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener('pageshow', syncFromServer);
       window.removeEventListener('focus', syncFromServer);
       window.removeEventListener('online', syncFromServer);
     };
-  }, []);
+  }, [clientId]);
 
   const handleRequestLocation = async () => {
     setGeoLoading(true);
@@ -402,6 +422,7 @@ function PimMapContent() {
             <MapView
               releves={releves}
               parfums={parfums}
+              devices={devices}
               userPosition={userPosition}
               geoError={geoError}
               geoLoading={geoLoading}
@@ -438,6 +459,8 @@ function PimMapContent() {
           {activeTab === 'ranking' && (
             <Ranking
               releves={releves}
+              devices={devices}
+              currentClientId={clientId}
               onAddPriceInStore={(store) => openAddScreen({ store })}
             />
           )}
@@ -446,6 +469,7 @@ function PimMapContent() {
             <Profile
               releves={releves}
               parfums={parfums}
+              devices={devices}
               clientId={clientId}
               darkMode={darkMode}
               onToggleDarkMode={() => setDarkMode((d) => !d)}

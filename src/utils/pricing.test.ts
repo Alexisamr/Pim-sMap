@@ -5,6 +5,7 @@ import {
   calculateGlobalAverage,
   computeBadges,
   computeCatalogStats,
+  computeContributorRankings,
   computeRankings,
   evaluateGoodDeal,
   formatPrix,
@@ -13,6 +14,7 @@ import {
   groupRelevesByStore,
   inferEnseigneFromName,
   parseOverpassShops,
+  resolveAuthorName,
 } from './pricing';
 import type { Releve } from '../types';
 
@@ -151,4 +153,39 @@ test('formatPrix formats euro amounts in French locale', () => {
 test('getParfumAccent uses yellow for Pim’s Poire', () => {
   const poire = getParfumAccent("Pim's Poire");
   assert.equal(poire.dot, '#EAB308');
+});
+
+test('resolveAuthorName maps Firestore device IDs to human names with fallback', () => {
+  const devices = [
+    { id: 'dev-1111', nom: 'Amouri' },
+    { id: 'dev-2222', nom: '' },
+  ];
+  assert.deepEqual(resolveAuthorName('dev-1111', devices), {
+    nom: 'Amouri',
+    isNamed: true,
+  });
+  assert.deepEqual(resolveAuthorName('dev-2222', devices), {
+    nom: 'Appareil · 2222',
+    isNamed: false,
+  });
+});
+
+test('computeContributorRankings ranks devices by discoveries, stores, and deals', () => {
+  const devices = [
+    { id: 'dev-1', nom: 'Amouri' },
+    { id: 'dev-2', nom: 'Camille' },
+  ];
+  const relevesWithAuthors = [
+    { ...sampleReleves[0], clientId: 'dev-1' },
+    { ...sampleReleves[1], clientId: 'dev-2' },
+    { ...sampleReleves[2], clientId: 'dev-1' },
+  ];
+  const board = computeContributorRankings(relevesWithAuthors, devices);
+  assert.equal(board.length, 2);
+  assert.equal(board[0].nom, 'Amouri');
+  assert.equal(board[0].nombreReleves, 2);
+  assert.equal(board[0].magasinsVisites, 2);
+  assert.equal(board[0].bonsPlans, 1);
+  assert.equal(board[1].nom, 'Camille');
+  assert.equal(board[1].nombreReleves, 1);
 });

@@ -108,6 +108,46 @@
         }
       },
       "required": ["id", "nom", "createdAt"]
+    },
+    "Device": {
+      "title": "Device",
+      "description": "Appareil identifié sans compte, associé manuellement à un prénom/nom dans Firestore.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant persistant du téléphone (clientId)",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nom": {
+          "type": "string",
+          "description": "Nom associé à cet appareil dans Firestore",
+          "maxLength": 80
+        },
+        "platform": {
+          "type": "string",
+          "description": "Type d'appareil (iPhone, Android, Mac, PC)",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Date ISO 8601 d'enregistrement de l'appareil",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Date ISO 8601 de dernière ouverture",
+          "minLength": 10,
+          "maxLength": 40
+        }
+      },
+      "required": ["id", "nom", "platform", "createdAt", "lastSeenAt"]
     }
   },
   "firestore": {
@@ -118,6 +158,10 @@
     "/parfums/{parfumId}": {
       "schema": { "$ref": "#/entities/Parfum" },
       "description": "Catalogue partagé des parfums ajoutés par la communauté"
+    },
+    "/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/Device" },
+      "description": "Correspondance entre identifiant téléphone (clientId) et nom de contributeur"
     }
   }
 }

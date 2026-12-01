@@ -1,5 +1,7 @@
 import type {
   BadgeInfo,
+  ContributorStats,
+  DeviceProfile,
   EnseigneStats,
   MagasinProche,
   MagasinResume,
@@ -331,6 +333,102 @@ export function computeRankings(releves: Releve[]): {
     expensiveTop10,
     byEnseigne,
   };
+}
+
+/** Résout le nom d'affichage d'un téléphone à partir de la correspondance Firestore `devices` */
+export function resolveAuthorName(
+  clientId: string | undefined,
+  devices: DeviceProfile[]
+): { nom: string; isNamed: boolean } {
+  if (!clientId) {
+    return { nom: 'Anonyme', isNamed: false };
+  }
+  const match = devices.find((d) => d.id === clientId);
+  const trimmed = match?.nom?.trim();
+  if (trimmed) {
+    return { nom: trimmed, isNamed: true };
+  }
+  const suffix = clientId.slice(-4).toUpperCase();
+  return { nom: `Appareil · ${suffix}`, isNamed: false };
+}
+
+/** Calcule le classement des contributeurs par nombre de relevés, magasins et bons plans */
+export function computeContributorRankings(
+  releves: Releve[],
+  devices: DeviceProfile[]
+): ContributorStats[] {
+  const globalAvg = calculateGlobalAverage(releves);
+  const byClient = new Map<
+    string,
+    {
+      releves: Releve[];
+      stores: Set<string>;
+      bonsPlans: number;
+      latestDate: string | null;
+    }
+  >();
+
+  for (const dev of devices) {
+    if (dev.id && dev.nom?.trim()) {
+      byClient.set(dev.id, {
+        releves: [],
+        stores: new Set<string>(),
+        bonsPlans: 0,
+        latestDate: null,
+      });
+    }
+  }
+
+  for (const rel of releves) {
+    const key = rel.clientId || 'anonyme';
+    const entry = byClient.get(key) ?? {
+      releves: [],
+      stores: new Set<string>(),
+      bonsPlans: 0,
+      latestDate: null,
+    };
+    entry.releves.push(rel);
+    entry.stores.add(buildStoreKey(rel.nomMagasin, rel.enseigne));
+    const isGoodDeal =
+      (rel.note && /promo|sold|remise|réduc|bon plan/i.test(rel.note)) ||
+      (globalAvg > 0 && rel.prix < globalAvg * 0.93);
+    if (isGoodDeal) {
+      entry.bonsPlans += 1;
+    }
+    if (
+      !entry.latestDate ||
+      new Date(rel.date).getTime() > new Date(entry.latestDate).getTime()
+    ) {
+      entry.latestDate = rel.date;
+    }
+    byClient.set(key, entry);
+  }
+
+  const list: ContributorStats[] = [];
+  for (const [clientId, entry] of byClient.entries()) {
+    const resolved =
+      clientId === 'anonyme'
+        ? { nom: 'Anonyme', isNamed: false }
+        : resolveAuthorName(clientId, devices);
+
+    list.push({
+      clientId,
+      nom: resolved.nom,
+      isNamed: resolved.isNamed,
+      nombreReleves: entry.releves.length,
+      magasinsVisites: entry.stores.size,
+      bonsPlans: entry.bonsPlans,
+      dernierReleveDate: entry.latestDate,
+    });
+  }
+
+  return list.sort(
+    (a, b) =>
+      b.nombreReleves - a.nombreReleves ||
+      b.magasinsVisites - a.magasinsVisites ||
+      b.bonsPlans - a.bonsPlans ||
+      a.nom.localeCompare(b.nom, 'fr')
+  );
 }
 
 /** Calcule les badges ludiques de l'utilisateur à partir de ses relevés */

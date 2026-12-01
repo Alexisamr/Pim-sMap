@@ -2,6 +2,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getDocsFromServer,
   onSnapshot,
   orderBy,
@@ -10,7 +11,12 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../firebase';
-import type { MagasinResume, NouveauReleve, Releve } from '../types';
+import type {
+  DeviceProfile,
+  MagasinResume,
+  NouveauReleve,
+  Releve,
+} from '../types';
 import {
   DEFAULT_PARFUMS,
   groupRelevesByStore,
@@ -29,9 +35,11 @@ import {
 
 const RELEVES_COLLECTION = 'releves';
 const PARFUMS_COLLECTION = 'parfums';
+const DEVICES_COLLECTION = 'devices';
 
 const STORAGE_KEY_RELEVES_CACHE = 'pimsmap_releves_cache_v1';
 const STORAGE_KEY_PARFUMS_CACHE = 'pimsmap_parfums_cache_v1';
+const STORAGE_KEY_DEVICES_CACHE = 'pimsmap_devices_cache_v1';
 const STORAGE_KEY_CLIENT_ID = 'pimsmap_client_id_v1';
 
 function isBrowser(): boolean {
@@ -432,4 +440,172 @@ export async function addParfum(nom: string): Promise<string[]> {
   }
 
   return next;
+}
+
+function detectDevicePlatform(): string {
+  if (typeof navigator === 'undefined') return 'Appareil';
+  const ua = navigator.userAgent || '';
+  if (/iPhone/i.test(ua)) return 'iPhone';
+  if (/iPad|Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return 'iPad';
+  if (/Android/i.test(ua)) return 'Android';
+  if (/Macintosh|Mac OS/i.test(ua)) return 'Mac';
+  if (/Windows|Linux/i.test(ua)) return 'PC';
+  return 'Navigateur';
+}
+
+function readDevicesCache(): DeviceProfile[] {
+  if (!isBrowser()) return [];
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY_DEVICES_CACHE);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as DeviceProfile[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeDevicesCache(devices: DeviceProfile[]): void {
+  if (!isBrowser()) return;
+  try {
+    window.localStorage.setItem(
+      STORAGE_KEY_DEVICES_CACHE,
+      JSON.stringify(devices)
+    );
+  } catch {
+    // Ignore localStorage quota error
+  }
+}
+
+function mapDocToDevice(
+  docId: string,
+  data: Record<string, unknown>
+): DeviceProfile {
+  return {
+    id: String(data.id ?? docId),
+    nom: typeof data.nom === 'string' ? data.nom : '',
+    platform: typeof data.platform === 'string' ? data.platform : undefined,
+    createdAt: typeof data.createdAt === 'string' ? data.createdAt : undefined,
+    lastSeenAt: typeof data.lastSeenAt === 'string' ? data.lastSeenAt : undefined,
+  };
+}
+
+/** Retourne les correspondances appareil -> nom en cache */
+export function getDevices(): DeviceProfile[] {
+  return readDevicesCache();
+}
+
+/**
+ * Enregistre automatiquement l'ID de cet appareil dans Firestore (`devices/{clientId}`)
+ * sans jamais écraser le champ `nom` renseigné manuellement dans Firestore Console.
+ */
+export async function ensureDeviceRegistered(clientId: string): Promise<void> {
+  if (!isBrowser()) return;
+  const cleanId = sanitizeId(clientId);
+  const now = new Date().toISOString().slice(0, 40);
+  const platform = detectDevicePlatform();
+  const ref = doc(db, DEVICES_COLLECTION, cleanId);
+
+  try {
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      await setDoc(ref, {
+        id: cleanId,
+        nom: '',
+        platform,
+        createdAt: now,
+        lastSeenAt: now,
+      });
+    } else {
+      const existingData = snap.data() as Record<string, unknown>;
+      const patch: Record<string, unknown> = {
+        platform,
+        lastSeenAt: now,
+      };
+      if (!existingData.id) patch.id = cleanId;
+      if (!existingData.createdAt) patch.createdAt = now;
+      if (typeof existingData.nom === 'string') {
+        await updateDoc(ref, patch);
+      }
+    }
+  } catch {
+    // Ne bloque pas l'ouverture de l'app si hors ligne
+  }
+}
+
+/** Force la lecture des noms d'appareils depuis le serveur Firestore */
+export async function refreshDevicesFromServer(): Promise<DeviceProfile[] | null> {
+  try {
+    const snapshot = await getDocsFromServer(collection(db, DEVICES_COLLECTION));
+    const items = snapshot.docs.map((docSnap) =>
+      mapDocToDevice(docSnap.id, docSnap.data() as Record<string, unknown>)
+    );
+    writeDevicesCache(items);
+    return items;
+  } catch {
+    return null;
+  }
+}
+
+/** Écoute en temps réel la collection Firestore `devices` (correspondance téléphone -> nom) */
+export function subscribeDevices(
+  onUpdate: (devices: DeviceProfile[]) => void,
+  onError?: (err: Error) => void
+): () => void {
+  const colRef = collection(db, DEVICES_COLLECTION);
+  let stopped = false;
+  let unsubscribeSnapshot: (() => void) | null = null;
+  let retryTimer: ReturnType<typeof setTimeout> | null = null;
+  let retryDelayMs = 2000;
+
+  const attach = () => {
+    if (stopped) return;
+    unsubscribeSnapshot = onSnapshot(
+      colRef,
+      (snapshot) => {
+        retryDelayMs = 2000;
+        const items = snapshot.docs.map((docSnap) =>
+          mapDocToDevice(docSnap.id, docSnap.data() as Record<string, unknown>)
+        );
+        writeDevicesCache(items);
+        onUpdate(items);
+      },
+      (error) => {
+        try {
+          handleFirestoreError(error, OperationType.LIST, DEVICES_COLLECTION);
+        } catch (wrapped) {
+          if (onError && wrapped instanceof Error) {
+            onError(wrapped);
+          }
+        }
+        if (!stopped) {
+          if (unsubscribeSnapshot) {
+            unsubscribeSnapshot();
+            unsubscribeSnapshot = null;
+          }
+          if (retryTimer) {
+            clearTimeout(retryTimer);
+          }
+          retryTimer = setTimeout(() => {
+            retryDelayMs = Math.min(30_000, retryDelayMs * 2);
+            attach();
+          }, retryDelayMs);
+        }
+      }
+    );
+  };
+
+  attach();
+
+  return () => {
+    stopped = true;
+    if (retryTimer) {
+      clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+    if (unsubscribeSnapshot) {
+      unsubscribeSnapshot();
+      unsubscribeSnapshot = null;
+    }
+  };
 }

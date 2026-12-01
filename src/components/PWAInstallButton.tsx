@@ -37,7 +37,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         onClick={handleClick}
         className={
           variant === 'compact'
-            ? 'inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#ECDCC9] bg-[#FFF9F0] px-3 py-1.5 text-xs font-semibold text-[#4A2518] transition-colors hover:bg-[#FCEAD5] whitespace-nowrap shrink-0 dark:border-[#493227] dark:bg-[#2F1E17] dark:text-[#FAF0E6]'
+            ? 'inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#ECDCC9] bg-[#FFF9F0] px-3 py-1.5 text-xs font-semibold text-[#4A2518] transition-colors hover:bg-[#FCEAD5] whitespace-nowrap shrink-0 dark:border-[#493227] dark:bg-[#2F1E17] dark:text-[#FAF0E6] dark:hover:bg-[#3D281F]'
             : 'inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#4A2518] px-5 py-3 text-sm font-semibold text-[#FFF9F0] transition-colors hover:bg-[#3A1B11] dark:bg-[#E85D04] dark:text-white dark:hover:bg-[#CF5003]'
         }
       >
